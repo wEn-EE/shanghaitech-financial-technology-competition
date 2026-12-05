@@ -1,0 +1,42 @@
+x-runtime: &runtime
+  image: textbook-ch40:local
+  platform: linux/amd64
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  seed:
+    <<: *runtime
+    build: .
+    command: ["install", "/seed", "/state"]
+    volumes:
+      - type: bind
+        source: ${CH40_SEED:?provide snapshot directory}
+        target: /seed
+        read_only: true
+        bind:
+          create_host_path: false
+      - ledger:/state
+  api:
+    <<: *runtime
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    command: ["serve", "/state", "0.0.0.0", "8080"]
+    volumes: ["ledger:/state:ro"]
+    ports: ["127.0.0.1:18040:8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/ready', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+  audit:
+    <<: *runtime
+    depends_on:
+      api:
+        condition: service_healthy
+    command: ["audit", "http://api:8080"]
+volumes:
+  ledger: {}

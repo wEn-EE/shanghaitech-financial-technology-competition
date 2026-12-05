@@ -41,7 +41,8 @@
 - [第36章 需求分析与平台总体架构](./36_第36章_需求分析与平台总体架构.md)及[报告发布、历史查询与验收程序](./code/ch36/report_platform.py)已完成。
 - [第37章 微服务边界与领域分解](./37_第37章_微服务边界与领域分解.md)及[独立预警进程与重放实验](./code/ch37/boundary_lab.py)已完成。
 - [第38章 REST、WebSocket与gRPC](./38_第38章_REST、WebSocket与gRPC.md)及[三协议回环实验](./code/ch38/protocol_lab.py)、[Protobuf版本兼容实验](./code/ch38/wire_compat.py)已完成。
-- [第39章 数据接入、特征、状态与预警服务](./39_第39章_数据接入、特征、状态与预警服务.md)及[四库故障实验](./code/ch39/workflow_lab.py)、[期限、熔断和隔离实验](./code/ch39/resilience_lab.py)已完成。下一章从40.1开始。
+- [第39章 数据接入、特征、状态与预警服务](./39_第39章_数据接入、特征、状态与预警服务.md)及[四库故障实验](./code/ch39/workflow_lab.py)、[期限、熔断和隔离实验](./code/ch39/resilience_lab.py)已完成。
+- [第40章 Docker容器化与可复现环境](./40_第40章_Docker容器化与可复现环境.md)与[快照服务及编排](./code/ch40)已归档。应用已实跑，Docker引擎级验收待补。下一节41.1。
 - [参考资料登记](./参考资料登记.md)：已核对的权威资料及合法入口。
 - 续写进度.md：后续接续位置。
 - code/ch01/monitor.py：第一章行情处理器，仅用标准库，演示数据全部人工构造。
