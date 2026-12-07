@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: history}
+spec:
+  replicas: 2
+  minReadySeconds: 5
+  progressDeadlineSeconds: 120
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: history}
+  template:
+    metadata:
+      labels: {app: history}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      volumes:
+        - {name: seed, configMap: {name: history-seed}}
+        - {name: rule, configMap: {name: history-rule}}
+        - {name: state, emptyDir: {sizeLimit: 8Mi}}
+      initContainers:
+        - name: validate
+          image: textbook-ch40:local
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/rules/gate.py", "/seed", "/state"]
+          env: [{name: PYTHONPATH, value: /app}]
+          resources: &budget
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          securityContext: &locked
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: seed, mountPath: /seed, readOnly: true}
+            - {name: rule, mountPath: /rules, readOnly: true}
+            - {name: state, mountPath: /state}
+      containers:
+        - name: api
+          image: textbook-ch40:local
+          imagePullPolicy: IfNotPresent
+          args: ["serve", "/state", "0.0.0.0", "8080"]
+          resources: *budget
+          securityContext: *locked
+          volumeMounts: [{name: state, mountPath: /state, readOnly: true}]
+          ports: [{name: http, containerPort: 8080}]
+          startupProbe:
+            httpGet: {path: /live, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 3
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /live, port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata: {name: history}
+spec:
+  selector: {app: history}
+  ports: [{name: http, port: 80, targetPort: http}]

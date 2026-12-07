@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [workload.yaml]
+configMapGenerator:
+  - name: history-seed
+    files:
+      - seed/manifest.json
+      - seed/source.db
+      - seed/feature.db
+      - seed/state.db
+      - seed/alert.db
+  - name: history-rule
+    files: [gate.py]
