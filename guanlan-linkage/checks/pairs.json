@@ -1,0 +1,17 @@
+{
+  "decision_utc": "2026-05-01T06:00:00",
+  "assets": 39,
+  "pairs": 741,
+  "windows": [
+    20,
+    60
+  ],
+  "verified_http_responses": 1482,
+  "checked_correlations": 2964,
+  "max_r_error": 8.654188476953095e-14,
+  "max_absolute_sample_error": 1.7341683644644945e-13,
+  "serial_http_p50_ms": 6.421,
+  "serial_http_p95_ms": 8.58,
+  "serial_http_max_ms": 15.22,
+  "mode": "sequential local reads via four guest sessions"
+}

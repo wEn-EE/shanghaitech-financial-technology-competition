@@ -24,7 +24,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   flex-wrap: wrap; margin: 9px 0 12px; font-size: 13px; color: var(--lk-mute);
 }
-.lk-clock button { background: transparent; border: 0; padding: 5px 0; color: var(--teal); }
+.lk-clock button { background: transparent; border: 0; padding: 5px 0; color: var(--accent); }
 .lk-clock button:hover { text-decoration: underline; }
 .lk-pair {
   display: grid;
@@ -91,7 +91,7 @@
 .lk-scale i:last-of-type { background: linear-gradient(to right,#e1eee5,#badacd,#14574c); }
 .linkage details { border-top: 1px solid var(--line); margin-top: 7px; }
 .linkage summary { line-height: 1.6; padding: 12px 0 6px; cursor: pointer; font-size: 15px; }
-.linkage summary:hover, .linkage details[open] summary { color: var(--teal); }
+.linkage summary:hover, .linkage details[open] summary { color: var(--accent); }
 .lk-news summary small { display: block; margin-left: 20px; }
 .lk-news details p, .lk-method p {
   font-size: 14px; line-height: 1.78; margin: 5px 0; overflow-wrap: anywhere;
@@ -145,3 +145,8 @@
   .lk-stats small { font-size: 11px; }
   .lk-stats span { font-size: 12px; }
 }
+
+.linkage .lk-proof {display:block; overflow-wrap:anywhere; line-height:1.7; margin:8px 0}
+.linkage .lk-proof small {display:block}
+.linkage .lk-clock b {font-weight:600; color:var(--accent)}
+.linkage .lk-check details {flex-basis:100%; width:100%}

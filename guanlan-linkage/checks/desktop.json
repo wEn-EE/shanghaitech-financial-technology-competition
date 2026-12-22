@@ -1,0 +1,29 @@
+{
+  "process_ready_seconds": 2.072,
+  "edge_pages": [
+    {
+      "tab": "overview",
+      "ms": 519
+    },
+    {
+      "tab": "linkage",
+      "ms": 267
+    },
+    {
+      "tab": "overview",
+      "ms": 286
+    },
+    {
+      "tab": "linkage",
+      "ms": 252
+    },
+    {
+      "tab": "overview",
+      "ms": 274
+    },
+    {
+      "tab": "linkage",
+      "ms": 257
+    }
+  ]
+}

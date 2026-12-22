@@ -2,11 +2,11 @@
 const AssetLinkage = {
   props: {
     clock: String, assets: Array, choice: Object, pending: Boolean,
-    standalone: Boolean,
+    standalone: Boolean, state: Object,
   },
   emits: ["update:choice", "set-date", "replay"],
   data() {
-    return { result: null, error: "", loading: false, sequence: 0 };
+    return { proof: {}, result: null, error: "", loading: false, sequence: 0 };
   },
   computed: {
     available() {
@@ -84,7 +84,23 @@ const AssetLinkage = {
       const level = Math.min(3, Math.floor(Math.abs(r) * 4));
       return (r < 0 ? "lk-neg-" : "lk-pos-") + level;
     },
+    async expand(event, key, url) {
+      if (!event.target.open || this.proof[key]?.data || this.proof[key]?.busy) return;
+      const proof = this.proof;
+      proof[key] = {busy: true};
+      try {
+        const data = await request("/api/context/linkage/" + url);
+        proof[key] = {data};
+      } catch (e) {
+        proof[key] = {error: e.message + "。收起再展开可重试。"};
+      }
+    },
+    quoteUrl(row) {
+      return "quotes?" + new URLSearchParams({a:this.choice.a, b:this.choice.b,
+        start:row.start, end:row.end, as_of:this.clock});
+    },
     async load() {
+      this.proof = {};
       this.cancel?.abort();
       const seq = ++this.sequence;
       this.error = "";
@@ -188,7 +204,7 @@ const AssetLinkage = {
         <button class="lk-example" v-else @click="$emit('set-date',clock.slice(0,10))">恢复本例组合</button>
       </div>
       <div class="lk-clock">
-        <span>数据截止 {{time(clock)}} UTC</span>
+        <span>数据截止 {{time(clock)}} UTC <b v-if="state && !pending"> · {{state.state_name}} · 冲击 {{Number(state.shock_score).toFixed(1)}} / 100</b></span>
         <button v-if="!standalone" @click="$emit('replay')">查看同期市场状态 →</button>
       </div>
       <p class="load" v-if="loading || pending" role="status">正在对齐两地行情…</p>
@@ -223,6 +239,15 @@ const AssetLinkage = {
               <p>{{result.pair[0].name}} {{signed(check.omitted.x)}}{{unit(result.pair[0])}}，
                 {{result.pair[1].name}} {{signed(check.omitted.y)}}{{unit(result.pair[1])}}。
                 每次去掉一期，系数范围为 {{signed(check.min)}} 至 {{signed(check.max)}}。</p>
+              <details v-if="!standalone" :key="query" @toggle="expand($event,'quotes',quoteUrl(check.omitted))">
+                <summary>核对起止日的四条原始报价</summary>
+                <p v-if="proof.quotes?.error" role="alert">{{proof.quotes.error}}</p>
+                <p v-else-if="!proof.quotes?.data">正在查找报价…</p>
+                <div class="lk-proof" v-for="q in proof.quotes?.data?.items || []" :key="q.asset_id+q.date">
+                  <b>{{q.date}} · {{q.name}}　{{q.value}}{{q.field==='yield'?'%':''}}</b>
+                  <small>{{time(q.available_at)}} UTC 可见 · 来源 #{{q.source_id}} · {{q.path}}</small>
+                </div>
+              </details>
             </div>
             <p v-else-if="check?.undefined" class="lk-check">逐期剔除后有 {{check.undefined}} 次出现零方差，无法计算完整范围。</p>
             <p v-else class="lk-check">可以切到较晚的日期，或选择其他资产。</p>
@@ -263,12 +288,15 @@ const AssetLinkage = {
             <span class="caption">匹配近 72 小时可见的新闻标题 · 最多 3 条 · 供核对市场背景</span>
           </div>
           <p class="caption" v-if="!result.news.length">截止当时，近 72 小时的新闻库中没有匹配这对资产的标题。</p>
-          <details v-for="item in result.news" :key="item.id">
+          <details v-for="item in result.news" :key="query+item.id"
+            @toggle="!standalone && expand($event,item.id,'article/'+item.id+'?as_of='+encodeURIComponent(clock))">
             <summary>
               <span>{{item.title}}</span>
               <small>{{item.publisher || '新闻库'}} · {{time(item.available_at)}} UTC 可见</small>
             </summary>
-            <p>{{item.excerpt}}</p>
+            <p class="lk-proof">{{proof[item.id]?.data?.body || item.excerpt}}</p>
+            <small v-if="proof[item.id]?.data" class="lk-proof">本地原文 · {{proof[item.id].data.path}}</small>
+            <small v-if="proof[item.id]?.error" role="alert">当前仅展示摘要。{{proof[item.id].error}}</small>
             <small>匹配词 {{item.terms.join('、')}} · {{time(item.published_at)}} UTC 发布 · 来源 #{{item.source_id}} · 记录 #{{item.id}}</small>
           </details>
         </article>
@@ -278,7 +306,7 @@ const AssetLinkage = {
             <button @click="download" :disabled="!samples.length">导出 {{samples.length}} 期样本 CSV</button>
           </div>
           <p>先找两边都有报价的日期，再计算相邻日期之间的变化。一期可能跨过周末或休市日。各市场收盘时间有时差，这里按交易日期比较。</p>
-          <p>价格取对数收益率（%），国债收益率取变化量（基点）。用皮尔逊相关系数衡量两者的同向或反向程度。前后两段各取 {{result.window}} 期，样本不重叠。滚动曲线每次向前移动一期。</p>
+          <p>价格取对数收益率（%），国债收益率取变化量（基点）。用皮尔逊相关系数衡量两者的同向或反向程度。这里以两项资产的共同报价日划分区间。市场总览的相关性指标采用各市场本地收益率，再取多对资产的中位数。前后两段各取 {{result.window}} 期，样本不重叠。滚动曲线每次向前移动一期。</p>
           <p v-if="result.invalid.length" class="lk-warn">缺失值或非正价格影响了 {{result.invalid.length}} 个区间，已跳过
             {{result.invalid.map(x => x.start + ' 至 ' + x.end).join('、')}}。</p>
           <details v-if="samples.length">

@@ -1,0 +1,12 @@
+{
+  "last_decision": "2026-05-01T06:00:00",
+  "identical_states": 3602,
+  "context_count": 0.0,
+  "old_context_count": 35778.0,
+  "social_rows": 41413,
+  "changed": 41413,
+  "before": 35778,
+  "after": 0,
+  "prices_unchanged": 314318,
+  "static_compose_services": 19
+}

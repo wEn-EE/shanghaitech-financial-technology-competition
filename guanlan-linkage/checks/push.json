@@ -1,0 +1,8 @@
+{
+  "subscribers": 110,
+  "rounds": 12,
+  "received": 1320,
+  "http_ack_to_receipt_p95_ms": 22.87,
+  "commit_to_receipt_p95_ms": 8.29,
+  "worst_round_last_receiver_ms": 23.94
+}
